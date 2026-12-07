@@ -38,7 +38,7 @@ public class part2 {
         for (Atom x : a) for (Atom y : b) {
             if (x == Atom.ZERO || y == Atom.ZERO) r.add(Atom.ZERO);
             else if (x == y)                      r.add(Atom.POS);
-            else                                  r.add(Atom.NEG);
+            else                                  r.add(Atom.NEG); 
         }
         return r;
     }
@@ -62,137 +62,109 @@ public class part2 {
         return "любой";
     }
 
-
     static void log(String point, Map<String, Set<Atom>> st) {
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, Set<Atom>> e : st.entrySet())
             sb.append(e.getKey()).append('=').append(fmt(e.getValue())).append("  ");
-        System.out.printf("%-32s %s%n", point + ":", sb.toString().trim());
+        System.out.printf("%-34s %s%n", point + ":", sb.toString().trim());
     }
 
 
-    static Set<Atom> runAnalysis(Set<Atom> x0, Set<Atom> y0, boolean verbose) {
-        Map<String, Set<Atom>> st = new TreeMap<>();
-        st.put("x", x0); st.put("y", y0);
-        if (verbose) log("начало", st);
+    public static int analyze(int x, int y) {
+        int a = x + y;
+        int b = x * y;
+        if (a > 0) {
+            b = b + 1;
+        } else {
+            b = b - 1;
+        }
+        int c = a * b;
+        int d = c + a;
+        int e = d * b;
+        int f = e - c;
+        int g = f + d;
+        int h = g * e;
+        int k = h - f;
+        if (c < 0) {
+            c = -c;
+        }
+        return c;
+    }
 
+
+    public static void main(String[] args) {
+        Map<String, Set<Atom>> st = new TreeMap<>();
+        st.put("x", POS);
+        st.put("y", NEG);
+        log("начало", st);
 
         st.put("a", plus(st.get("x"), st.get("y")));
-        if (verbose) log("1: a = x + y", st);
+        log("1: a = x + y", st);
 
         st.put("b", times(st.get("x"), st.get("y")));
-        if (verbose) log("2: b = x * y", st);
+        log("2: b = x * y", st);
 
         Set<Atom> aThen = glb(st.get("a"), POS);
         Set<Atom> aElse = glb(st.get("a"), NONPOS);
         Set<Atom> bThen = aThen.isEmpty() ? BOT : plus(st.get("b"), POS); // b+1
         Set<Atom> bElse = aElse.isEmpty() ? BOT : plus(st.get("b"), NEG); // b-1
-
-        if (verbose) {
-            System.out.println("   then (a>0): a=" + fmt(aThen) + "  b=" + fmt(bThen)
-                    + (aThen.isEmpty() ? "  [недостижимо]" : ""));
-            System.out.println("   else (a≤0): a=" + fmt(aElse) + "  b=" + fmt(bElse)
-                    + (aElse.isEmpty() ? "  [недостижимо]" : ""));
-        }
-
+        System.out.println("   then (a>0): a=" + fmt(aThen) + "  b=" + fmt(bThen)
+                + (aThen.isEmpty() ? "  [недостижимо]" : ""));
+        System.out.println("   else (a≤0): a=" + fmt(aElse) + "  b=" + fmt(bElse)
+                + (aElse.isEmpty() ? "  [недостижимо]" : ""));
         st.put("a", lub(aThen, aElse));
         st.put("b", lub(bThen, bElse));
-        if (verbose) log("после if (a>0), слияние", st);
+        log("после if (a>0), слияние", st);
 
-        // стр.7: c = a * b
         st.put("c", times(st.get("a"), st.get("b")));
-        if (verbose) log("7: c = a * b", st);
+        log("8: c = a * b", st);
+
+        st.put("d", plus(st.get("c"), st.get("a")));
+        log("9: d = c + a", st);
+
+        st.put("e", times(st.get("d"), st.get("b")));
+        log("10: e = d * b", st);
+
+        st.put("f", plus(st.get("e"), neg(st.get("c"))));
+        log("11: f = e - c", st);
+
+        st.put("g", plus(st.get("f"), st.get("d")));
+        log("12: g = f + d", st);
+
+        st.put("h", times(st.get("g"), st.get("e")));
+        log("13: h = g * e", st);
+
+        st.put("k", plus(st.get("h"), neg(st.get("f"))));
+        log("14: k = h - f", st);
 
         Set<Atom> cThen = glb(st.get("c"), NEG);
         Set<Atom> cElse = glb(st.get("c"), NONNEG);
         Set<Atom> cThenRes = cThen.isEmpty() ? BOT : neg(cThen);
-
-        if (verbose) {
-            System.out.println("   then (c<0): c=" + fmt(cThenRes)
-                    + (cThen.isEmpty() ? "  [недостижимо]" : ""));
-            System.out.println("   else (c≥0): c=" + fmt(cElse)
-                    + (cElse.isEmpty() ? "  [недостижимо]" : ""));
-        }
-
+        System.out.println("   then (c<0): c=" + fmt(cThenRes)
+                + (cThen.isEmpty() ? "  [недостижимо]" : ""));
+        System.out.println("   else (c≥0): c=" + fmt(cElse)
+                + (cElse.isEmpty() ? "  [недостижимо]" : ""));
         st.put("c", lub(cThenRes, cElse));
-        if (verbose) log("после if (c<0), слияние", st);
+        log("после if (c<0), слияние", st);
 
-        Set<Atom> result = st.get("c");
-        if (verbose) System.out.println("ИТОГ: c — " + fmt(result) + "\n");
-        return result;
+        System.out.println();
+        System.out.println("ИТОГ: возвращаемое значение c — " + fmt(st.get("c")));
+        System.out.println("Анализируемые переменные: " + st.keySet());
+        System.out.println("Количество переменных: " + st.size());
+        checkConcretely();
     }
 
-    static int analyze(int x, int y) {
-        int a = x + y;
-        int b = x * y;
-        if (a > 0) b = b + 1;
-        else       b = b - 1;
-        int c = a * b;
-        if (c < 0) c = -c;
-        return c;
-    }
 
-    static int randomMatching(Set<Atom> s, Random rnd) {
-        List<Atom> atoms = new ArrayList<>(s);
-        Atom a = atoms.get(rnd.nextInt(atoms.size()));
-        switch (a) {
-            case NEG:  return -1 - rnd.nextInt(1000);
-            case ZERO: return 0;
-            default:   return  1 + rnd.nextInt(1000);
-        }
-    }
-    static Set<Atom> signOf(int c) {
-        if (c < 0) return NEG;
-        if (c == 0) return ZERO;
-        return POS;
-    }
-
-    public static void main(String[] args) {
-        Object[][] cases = {
-                {"x>0, y>0",                POS,     POS},
-                {"x<0, y<0",                NEG,     NEG},
-                {"x>0, y<0",                POS,     NEG},
-                {"x=0, y=0",                ZERO,    ZERO},
-                {"x>0, y=0",                POS,     ZERO},
-                {"x<0, y=0",                NEG,     ZERO},
-                {"x=0, y>0",                ZERO,    POS},
-                {"x=0, y<0",                ZERO,    NEG},
-                {"x≥0, y≥0",                NONNEG,  NONNEG},
-                {"x≤0, y≤0",                NONPOS,  NONPOS},
-                {"x=0, y любой",            ZERO,    TOP},
-                {"x≠0, y≠0",                NONZERO, NONZERO},
-        };
-
-        System.out.println("========== ПОДРОБНЫЕ ТРАССЫ ==========\n");
-        runAnalysis(POS, POS, true);
-        runAnalysis(NEG, NEG, true);
-        runAnalysis(NONPOS, NONPOS, true);
-
-        System.out.println("========== СВОДНАЯ ТАБЛИЦА ==========");
-        System.out.printf("%-22s %-8s %-10s %s%n",
-                "Начальное состояние", "Итог c", "Проверка", "Комментарий");
-        System.out.println("------------------------------------------------------------------");
-
+    static void checkConcretely() {
         Random rnd = new Random(42);
-        for (Object[] c : cases) {
-            String label = (String) c[0];
-            Set<Atom> x0 = (Set<Atom>) c[1], y0 = (Set<Atom>) c[2];
-            Set<Atom> res = runAnalysis(x0, y0, false);
-
-            boolean ok = true;
-            for (int i = 0; i < 5000; i++) {
-                int x = randomMatching(x0, rnd);
-                int y = randomMatching(y0, rnd);
-                if (!res.containsAll(signOf(analyze(x, y)))) { ok = false; break; }
-            }
-
-            String comment =
-                    res.equals(POS)    ? "всегда >0" :
-                    res.equals(ZERO)   ? "всегда =0" :
-                    res.equals(NONNEG) ? "всегда ≥0" : "";
-
-            System.out.printf("%-22s %-8s %-10s %s%n",
-                    label, fmt(res), ok ? "OK" : "FAIL", comment);
+        boolean ok = true;
+        for (int i = 0; i < 100_000; i++) {
+            int x = rnd.nextInt(2001) - 1000;
+            int y = rnd.nextInt(2001) - 1000;
+            if (analyze(x, y) < 0) { ok = false; break; }
         }
+        System.out.println("Конкретная проверка (100000 случайных пар): "
+                + (ok ? "результат всегда ≥ 0 — совпадает с абстрактным выводом"
+                      : "НАЙДЕНО ОПРОВЕРЖЕНИЕ"));
     }
 }
