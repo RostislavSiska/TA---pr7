@@ -2,7 +2,6 @@ import java.util.*;
 
 public class part2 {
 
-    // ===================== абстрактный домен =====================
     enum Atom { NEG, ZERO, POS }
 
     static final Set<Atom> BOT     = Set.of();
@@ -14,7 +13,6 @@ public class part2 {
     static final Set<Atom> NONZERO = Set.of(Atom.NEG, Atom.POS);    // ≠0
     static final Set<Atom> TOP     = Set.of(Atom.NEG, Atom.ZERO, Atom.POS);
 
-    // ===================== операции домена =====================
     static Set<Atom> lub(Set<Atom> a, Set<Atom> b) {
         EnumSet<Atom> r = EnumSet.noneOf(Atom.class);
         r.addAll(a); r.addAll(b);
@@ -30,8 +28,8 @@ public class part2 {
         for (Atom x : a) for (Atom y : b) {
             if (x == Atom.ZERO)      r.add(y);
             else if (y == Atom.ZERO) r.add(x);
-            else if (x == y)         r.add(x);                 // Neg+Neg, Pos+Pos
-            else { r.add(Atom.NEG); r.add(Atom.ZERO); r.add(Atom.POS); } // +/− = TOP
+            else if (x == y)         r.add(x);
+            else { r.add(Atom.NEG); r.add(Atom.ZERO); r.add(Atom.POS); }
         }
         return r;
     }
@@ -39,8 +37,8 @@ public class part2 {
         EnumSet<Atom> r = EnumSet.noneOf(Atom.class);
         for (Atom x : a) for (Atom y : b) {
             if (x == Atom.ZERO || y == Atom.ZERO) r.add(Atom.ZERO);
-            else if (x == y)                      r.add(Atom.POS);  // Neg*Neg, Pos*Pos
-            else                                  r.add(Atom.NEG);  // Neg*Pos
+            else if (x == y)                      r.add(Atom.POS);
+            else                                  r.add(Atom.NEG);
         }
         return r;
     }
@@ -64,7 +62,7 @@ public class part2 {
         return "любой";
     }
 
-    // ===================== общий анализатор =====================
+
     static void log(String point, Map<String, Set<Atom>> st) {
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, Set<Atom>> e : st.entrySet())
@@ -72,21 +70,19 @@ public class part2 {
         System.out.printf("%-32s %s%n", point + ":", sb.toString().trim());
     }
 
-    /** Прогоняет абстрактную интерпретацию процедуры analyze при заданных x0, y0. */
+
     static Set<Atom> runAnalysis(Set<Atom> x0, Set<Atom> y0, boolean verbose) {
         Map<String, Set<Atom>> st = new TreeMap<>();
         st.put("x", x0); st.put("y", y0);
         if (verbose) log("начало", st);
 
-        // стр.1: a = x + y
+
         st.put("a", plus(st.get("x"), st.get("y")));
         if (verbose) log("1: a = x + y", st);
 
-        // стр.2: b = x * y
         st.put("b", times(st.get("x"), st.get("y")));
         if (verbose) log("2: b = x * y", st);
 
-        // стр.3: if (a > 0)
         Set<Atom> aThen = glb(st.get("a"), POS);
         Set<Atom> aElse = glb(st.get("a"), NONPOS);
         Set<Atom> bThen = aThen.isEmpty() ? BOT : plus(st.get("b"), POS); // b+1
@@ -107,10 +103,9 @@ public class part2 {
         st.put("c", times(st.get("a"), st.get("b")));
         if (verbose) log("7: c = a * b", st);
 
-        // стр.8: if (c < 0)
         Set<Atom> cThen = glb(st.get("c"), NEG);
         Set<Atom> cElse = glb(st.get("c"), NONNEG);
-        Set<Atom> cThenRes = cThen.isEmpty() ? BOT : neg(cThen);          // c = -c
+        Set<Atom> cThenRes = cThen.isEmpty() ? BOT : neg(cThen);
 
         if (verbose) {
             System.out.println("   then (c<0): c=" + fmt(cThenRes)
@@ -127,7 +122,6 @@ public class part2 {
         return result;
     }
 
-    // ===================== конкретная процедура (та же, что в части 2) =====================
     static int analyze(int x, int y) {
         int a = x + y;
         int b = x * y;
@@ -138,7 +132,6 @@ public class part2 {
         return c;
     }
 
-    // ===================== генератор конкретных значений из абстрактного =====================
     static int randomMatching(Set<Atom> s, Random rnd) {
         List<Atom> atoms = new ArrayList<>(s);
         Atom a = atoms.get(rnd.nextInt(atoms.size()));
@@ -154,7 +147,6 @@ public class part2 {
         return POS;
     }
 
-    // ===================== main =====================
     public static void main(String[] args) {
         Object[][] cases = {
                 {"x>0, y>0",                POS,     POS},
@@ -171,13 +163,11 @@ public class part2 {
                 {"x≠0, y≠0",                NONZERO, NONZERO},
         };
 
-        // --- 3 подробные трассы ---
         System.out.println("========== ПОДРОБНЫЕ ТРАССЫ ==========\n");
         runAnalysis(POS, POS, true);
         runAnalysis(NEG, NEG, true);
         runAnalysis(NONPOS, NONPOS, true);
 
-        // --- сводная таблица + конкретная проверка ---
         System.out.println("========== СВОДНАЯ ТАБЛИЦА ==========");
         System.out.printf("%-22s %-8s %-10s %s%n",
                 "Начальное состояние", "Итог c", "Проверка", "Комментарий");
@@ -189,7 +179,6 @@ public class part2 {
             Set<Atom> x0 = (Set<Atom>) c[1], y0 = (Set<Atom>) c[2];
             Set<Atom> res = runAnalysis(x0, y0, false);
 
-            // soundness-проверка: конкретный результат ⊆ абстрактного
             boolean ok = true;
             for (int i = 0; i < 5000; i++) {
                 int x = randomMatching(x0, rnd);
