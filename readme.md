@@ -20,12 +20,12 @@ f(x, y) = x * (y + 1)
 интерпретации, для произвольной программной процедуры с количеством
 строк кода без комментариев не менее 10, определить знаки всех переменных.
 # Часть 1
-![](images/image.png)   
+![](images/image-4.png)
 # Выполнения программы первой части
 ![](images/image-1.png)   
 # Часть 2
-![](images/image-2.png)   
+![](images/image-3.png) 
 # Выполнение программы второй части
-![](image.png)   
-![](image-1.png)   
-![](image-2.png)   
+![](images/image.png)   
+![](images/image-1.png)   
+![](images/image-2.png)   
