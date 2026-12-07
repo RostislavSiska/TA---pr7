@@ -94,7 +94,7 @@ public class part2 {
 
     public static void main(String[] args) {
         Map<String, Set<Atom>> st = new TreeMap<>();
-        st.put("x", POS);
+        st.put("x", NEG);
         st.put("y", NEG);
         log("начало", st);
 
