@@ -26,6 +26,6 @@ f(x, y) = x * (y + 1)
 # Часть 2
 ![](images/image-3.png) 
 # Выполнение программы второй части
-![](images/image.png)   
-![](images/image-1.png)   
-![](images/image-2.png)   
+![](images/image11.png)   
+![](images/image-12.png)   
+![](images/image-22.png)   
